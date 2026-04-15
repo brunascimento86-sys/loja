@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel de Vendas — Loja Mandic</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f4f3ef;
+    --surface: #ffffff;
+    --surface2: #eeecea;
+    --border: rgba(0,0,0,0.08);
+    --text: #1a1916;
+    --muted: #7a7870;
+    --blue: #185FA5;
+    --green: #1D9E75;
+    --purple: #534AB7;
+    --amber: #BA7517;
+    --red: #A32D2D;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem;
+  }
+
+  .header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .header-title {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -0.5px;
+  }
+
+  .header-sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: #d4f0e6;
+    color: #0a5c3f;
+    letter-spacing: 0.02em;
+  }
+
+  .grid { display: grid; gap: 12px; margin-bottom: 14px; }
+  .g4 { grid-template-columns: repeat(4, 1fr); }
+  .g2 { grid-template-columns: repeat(2, 1fr); }
+  .g3 { grid-template-columns: repeat(3, 1fr); }
+
+  .mc {
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+  }
+
+  .mc-label {
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
+
+  .mc-val {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    letter-spacing: -0.5px;
+  }
+
+  .mc-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 16px;
+  }
+
+  .sec {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-bottom: 12px;
+  }
+
+  .progress-row { margin-bottom: 10px; }
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 4px;
+    font-family: 'DM Mono', monospace;
+  }
+  .progress-track {
+    background: var(--surface2);
+    border-radius: 6px;
+    height: 10px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 6px;
+    transition: width 1s ease;
+  }
+
+  .proj-grid { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .proj-card {
+    flex: 1;
+    min-width: 140px;
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+  }
+  .proj-label { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+  .proj-val { font-size: 16px; font-weight: 600; font-family: 'DM Mono', monospace; }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 10px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .legend span {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  .chart-wrap { position: relative; width: 100%; }
+
+  @media (max-width: 640px) {
+    body { padding: 1rem; }
+    .g4 { grid-template-columns: repeat(2, 1fr); }
+    .g2 { grid-template-columns: 1fr; }
+    .g3 { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="header-title">Painel de Vendas — Loja Mandic</div>
+    <div class="header-sub">Abril 2026 &nbsp;·&nbsp; Meta mensal: R$ 60.000 &nbsp;·&nbsp; Atualizado 15/04</div>
+  </div>
+  <span class="badge">Promoção ativa 14–30/04</span>
+</div>
+
+<div class="grid g4">
+  <div class="mc">
+    <div class="mc-label">Total acumulado 2026</div>
+    <div class="mc-val" id="v-total"></div>
+    <div class="mc-sub" id="v-pct"></div>
+  </div>
+  <div class="mc">
+    <div class="mc-label">Falta para meta</div>
+    <div class="mc-val" style="color:var(--red);" id="v-falta"></div>
+    <div class="mc-sub" id="v-dias"></div>
+  </div>
+  <div class="mc">
+    <div class="mc-label">Abril 2025 (mês completo)</div>
+    <div class="mc-val" style="color:var(--purple);">R$ 50.500,00</div>
+    <div class="mc-sub">referência ano anterior</div>
+  </div>
+  <div class="mc">
+    <div class="mc-label">Crescimento vs 2025</div>
+    <div class="mc-val" id="v-growth"></div>
+    <div class="mc-sub">até o dia 15</div>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:14px;">
+  <div class="sec">Progresso da meta</div>
+  <div class="progress-row">
+    <div class="progress-info">
+      <span>2026 — <span id="prog-pct2026"></span></span>
+      <span id="prog-val2026"></span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="prog-fill-2026" style="background:var(--blue);"></div>
+    </div>
+  </div>
+  <div class="progress-row">
+    <div class="progress-info">
+      <span>2025 — 84,2%</span>
+      <span>R$ 50.500,00</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" style="background:var(--purple);width:84.2%;"></div>
+    </div>
+  </div>
+  <div style="text-align:right;font-size:11px;color:var(--muted);margin-top:4px;">Meta: R$ 60.000</div>
+  <div class="proj-grid">
+    <div class="proj-card">
+      <div class="proj-label">Projeção (ritmo atual)</div>
+      <div class="proj-val" id="v-proj"></div>
+    </div>
+    <div class="proj-card">
+      <div class="proj-label">Necessário/dia para bater meta</div>
+      <div class="proj-val" style="color:var(--red);" id="v-needed"></div>
+    </div>
+  </div>
+</div>
+
+<div class="grid g2" style="margin-bottom:14px;">
+  <div class="card">
+    <div class="sec">Faturamento diário 2026</div>
+    <div class="legend">
+      <span><span class="dot" style="background:var(--blue);"></span>Pré-promoção</span>
+      <span><span class="dot" style="background:var(--green);"></span>Com promoção</span>
+    </div>
+    <div class="chart-wrap" style="height:200px;">
+      <canvas id="chart1" role="img" aria-label="Faturamento diário abril 2026">Faturamento diário de 01/04 a 15/04.</canvas>
+    </div>
+  </div>
+  <div class="card">
+    <div class="sec">Comparativo abril — 2025 vs 2026 vs meta</div>
+    <div class="legend">
+      <span><span class="dot" style="background:var(--purple);"></span>2025</span>
+      <span><span class="dot" style="background:var(--blue);"></span>2026</span>
+      <span><span class="dot" style="background:var(--amber);"></span>Meta</span>
+    </div>
+    <div class="chart-wrap" style="height:200px;">
+      <canvas id="chart2" role="img" aria-label="Comparativo 2025 vs 2026 vs meta">2025: R$50.500 · 2026: R$9.266 · Meta: R$60.000</canvas>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="sec">Promoção T-shirts & Moletons — 14/04 a 15/04</div>
+  <div class="grid g3" style="margin-bottom:14px;">
+    <div class="mc">
+      <div class="mc-label">Total de peças</div>
+      <div class="mc-val" id="p-total"></div>
+      <div class="mc-sub">em 2 dias</div>
+    </div>
+    <div class="mc">
+      <div class="mc-label">Camisetas</div>
+      <div class="mc-val" style="color:var(--blue);" id="p-cam"></div>
+      <div class="mc-sub">R$ 69 cada</div>
+    </div>
+    <div class="mc">
+      <div class="mc-label">Moletons</div>
+      <div class="mc-val" style="color:var(--green);" id="p-mol"></div>
+      <div class="mc-sub">R$ 300 cada</div>
+    </div>
+  </div>
+  <div class="legend">
+    <span><span class="dot" style="background:var(--blue);"></span>Camiseta</span>
+    <span><span class="dot" style="background:var(--green);"></span>Moletom</span>
+  </div>
+  <div class="chart-wrap" style="height:220px;">
+    <canvas id="chart3" role="img" aria-label="Peças vendidas na promoção por produto">Peças vendidas por produto na promoção.</canvas>
+  </div>
+</div>
+
+<script>
+const days = [
+  { label:'01/04', value:265.70,  promo:false },
+  { label:'02/04', value:65.55,   promo:false },
+  { label:'06/04', value:540.00,  promo:false },
+  { label:'07/04', value:545.81,  promo:false },
+  { label:'08/04', value:1982.11, promo:false },
+  { label:'09/04', value:833.01,  promo:false },
+  { label:'10/04', value:970.60,  promo:false },
+  { label:'13/04', value:1460.06, promo:false },
+  { label:'14/04', value:1178.70, promo:true  },
+  { label:'15/04', value:1425.30, promo:true  },
+];
+
+const produtos = [
+  { nome:'Camiseta Medicina BL 2024 Branca P',      tipo:'camiseta', qtde:3 },
+  { nome:'Camiseta Mandic BL 2024 Branca E Azul G', tipo:'camiseta', qtde:3 },
+  { nome:'Camiseta Medicina BL 2024 Branca M',      tipo:'camiseta', qtde:1 },
+  { nome:'Moletom Mandic 2024 Azul P',              tipo:'moletom',  qtde:1 },
+  { nome:'Moletom Medicina Branco 2024 P',          tipo:'moletom',  qtde:2 },
+];
+
+const meta = 60000;
+const ano2025 = 50500;
+const total = days.reduce((s,d)=>s+d.value,0);
+const promoDays = days.filter(d=>d.promo);
+const avgPromo = promoDays.reduce((s,d)=>s+d.value,0) / promoDays.length;
+const diasRestantes = 30 - 15;
+const projecao = total + avgPromo * diasRestantes;
+const needed = (meta - total) / diasRestantes;
+const pct = Math.min((total/meta)*100, 100);
+const growth = ((total - ano2025) / ano2025) * 100;
+
+const totalCam = produtos.filter(p=>p.tipo==='camiseta').reduce((s,p)=>s+p.qtde,0);
+const totalMol = produtos.filter(p=>p.tipo==='moletom').reduce((s,p)=>s+p.qtde,0);
+
+const fmt = v => 'R$ ' + v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+
+document.getElementById('v-total').textContent = fmt(total);
+document.getElementById('v-pct').textContent = pct.toFixed(1) + '% da meta';
+document.getElementById('v-falta').textContent = fmt(meta - total);
+document.getElementById('v-dias').textContent = diasRestantes + ' dias restantes';
+document.getElementById('v-growth').textContent = (growth >= 0 ? '+' : '') + growth.toFixed(1) + '%';
+document.getElementById('v-growth').style.color = growth >= 0 ? '#0F6E56' : '#A32D2D';
+document.getElementById('prog-pct2026').textContent = pct.toFixed(1) + '%';
+document.getElementById('prog-val2026').textContent = fmt(total);
+document.getElementById('prog-fill-2026').style.width = pct.toFixed(1) + '%';
+document.getElementById('v-proj').textContent = fmt(projecao);
+document.getElementById('v-needed').textContent = fmt(needed) + '/dia';
+document.getElementById('p-total').textContent = totalCam + totalMol;
+document.getElementById('p-cam').textContent = totalCam;
+document.getElementById('p-mol').textContent = totalMol;
+
+const tickOpts = { font:{size:11,family:'DM Mono, monospace'}, color:'#9a9890' };
+
+new Chart(document.getElementById('chart1'), {
+  type: 'bar',
+  data: {
+    labels: days.map(d=>d.label),
+    datasets: [{ data: days.map(d=>d.value), backgroundColor: days.map(d=>d.promo?'#1D9E75':'#185FA5'), borderRadius: 4 }]
+  },
+  options: {
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label: ctx=>' '+fmt(ctx.raw) } } },
+    scales:{
+      x:{ ticks:{ ...tickOpts, autoSkip:false, maxRotation:45 }, grid:{display:false} },
+      y:{ ticks:{ ...tickOpts, callback: v=>'R$'+(v/1000).toFixed(1)+'k' }, grid:{ color:'rgba(0,0,0,0.05)' } }
+    }
+  }
+});
+
+new Chart(document.getElementById('chart2'), {
+  type: 'bar',
+  data: {
+    labels: ['Abril 2025', 'Abril 2026 (até dia 15)', 'Meta'],
+    datasets: [{ data: [ano2025, total, meta], backgroundColor: ['#534AB7','#185FA5','#BA7517'], borderRadius: 4 }]
+  },
+  options: {
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label: ctx=>' '+fmt(ctx.raw) } } },
+    scales:{
+      x:{ ticks:{ ...tickOpts }, grid:{display:false} },
+      y:{ ticks:{ ...tickOpts, callback: v=>'R$'+(v/1000).toFixed(0)+'k' }, grid:{ color:'rgba(0,0,0,0.05)' } }
+    }
+  }
+});
+
+const pLabels = produtos.map(p => p.nome.length > 26 ? p.nome.substring(0,24)+'…' : p.nome);
+const pCores = produtos.map(p => p.tipo==='camiseta' ? '#185FA5' : '#1D9E75');
+
+new Chart(document.getElementById('chart3'), {
+  type: 'bar',
+  data: { labels: pLabels, datasets: [{ data: produtos.map(p=>p.qtde), backgroundColor: pCores, borderRadius: 4 }] },
+  options: {
+    indexAxis: 'y',
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label: ctx=>' '+ctx.raw+' unid.' } } },
+    scales:{
+      x:{ ticks:{ ...tickOpts, stepSize:1 }, grid:{ color:'rgba(0,0,0,0.05)' } },
+      y:{ ticks:{ ...tickOpts }, grid:{display:false} }
+    }
+  }
+});
+</script>
+</body>
+</html>
